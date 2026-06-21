@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>田んぼQR | QRコード作成</title>
+<meta name="theme-color" content="#1B3A4B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="田んぼQR">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231B3A4B'/%3E%3Crect x='14' y='14' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='60' y='14' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='14' y='60' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='62' y='62' width='10' height='10' fill='%23C0392B'/%3E%3Crect x='76' y='62' width='10' height='10' fill='%23C0392B'/%3E%3Crect x='62' y='76' width='10' height='10' fill='%23C0392B'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231B3A4B'/%3E%3Crect x='14' y='14' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='60' y='14' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='14' y='60' width='26' height='26' fill='none' stroke='%23F7F3E9' stroke-width='6'/%3E%3Crect x='62' y='62' width='10' height='10' fill='%23C0392B'/%3E%3Crect x='76' y='62' width='10' height='10' fill='%23C0392B'/%3E%3Crect x='62' y='76' width='10' height='10' fill='%23C0392B'/%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"田んぼQR","short_name":"田んぼQR","start_url":"./index.html","display":"standalone","background_color":"%23F7F3E9","theme_color":"%231B3A4B","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%231B3A4B%27/%3E%3Crect x=%2714%27 y=%2714%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%23F7F3E9%27 stroke-width=%276%27/%3E%3Crect x=%2760%27 y=%2714%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%23F7F3E9%27 stroke-width=%276%27/%3E%3Crect x=%2714%27 y=%2760%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%23F7F3E9%27 stroke-width=%276%27/%3E%3Crect x=%2762%27 y=%2762%27 width=%2710%27 height=%2710%27 fill=%27%23C0392B%27/%3E%3Crect x=%2776%27 y=%2762%27 width=%2710%27 height=%2710%27 fill=%27%23C0392B%27/%3E%3Crect x=%2762%27 y=%2776%27 width=%2710%27 height=%2710%27 fill=%27%23C0392B%27/%3E%3C/svg%3E","sizes":"100x100","type":"image/svg+xml","purpose":"any maskable"}]}'>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.4.4/qrcode.min.js"></script>
+
+<style>
+  :root{
+    --paper:#F7F3E9;
+    --paper-deep:#EFE8D8;
+    --ai:#1B3A4B;       /* 藍 - indigo */
+    --ai-light:#2C5570;
+    --shu:#C0392B;       /* 朱 - vermilion seal */
+    --tamoto:#6B8E4E;    /* 稲 - rice green */
+    --sumi:#2B2622;       /* 墨 - ink */
+    --sumi-soft:#6b6358;
+    --line:#d9d0bb;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, rgba(107,142,78,0.07), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(27,58,75,0.06), transparent 45%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--sumi);
+    font-family:'Noto Sans JP',sans-serif;
+    min-height:100vh;
+    padding:0 0 60px;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* paper grain texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    opacity:0.5;
+    background-image:radial-gradient(rgba(43,38,34,0.035) 1px, transparent 1px);
+    background-size:3px 3px;
+  }
+
+  header{
+    position:relative; z-index:1;
+    padding:36px 20px 22px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.32em; color:var(--tamoto);
+    font-weight:700; margin-bottom:10px;
+  }
+  h1{
+    font-family:'Shippori Mincho',serif;
+    font-weight:700;
+    font-size:clamp(28px,7vw,40px);
+    margin:0 0 8px;
+    color:var(--ai);
+    letter-spacing:.03em;
+  }
+  h1 .stamp{
+    display:inline-block;
+    color:var(--shu);
+  }
+  header p{
+    margin:0 auto; max-width:420px;
+    font-size:13px; color:var(--sumi-soft); line-height:1.7;
+  }
+
+  main{
+    position:relative; z-index:1;
+    max-width:480px; margin:0 auto; padding:0 18px;
+  }
+
+  .card{
+    background:#fffdf8;
+    border:1px solid var(--line);
+    border-radius:4px;
+    box-shadow:0 1px 0 rgba(43,38,34,0.04), 0 14px 30px -18px rgba(43,38,34,0.25);
+    padding:22px;
+    margin-bottom:18px;
+  }
+
+  .tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .tab{
+    flex:1; text-align:center; padding:10px 6px;
+    border:1px solid var(--line); border-radius:4px;
+    background:var(--paper-deep); color:var(--sumi-soft);
+    font-size:13px; font-weight:500; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab.active{
+    background:var(--ai); border-color:var(--ai); color:#fff;
+  }
+
+  label{
+    display:block; font-size:12px; font-weight:700;
+    color:var(--ai); margin:14px 0 6px; letter-spacing:.04em;
+  }
+  label:first-of-type{margin-top:0;}
+
+  input[type=text],input[type=password],select,textarea{
+    width:100%; padding:11px 12px;
+    border:1px solid var(--line); border-radius:3px;
+    background:#fff; color:var(--sumi);
+    font-family:inherit; font-size:15px;
+    outline:none;
+  }
+  input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{
+    border-color:var(--ai);
+    box-shadow:0 0 0 3px rgba(27,58,75,0.12);
+  }
+  textarea{resize:vertical; min-height:72px;}
+
+  .row{display:flex; gap:10px;}
+  .row > div{flex:1;}
+
+  .colorrow{display:flex; gap:10px; align-items:center;}
+  .swatch{
+    display:flex; align-items:center; gap:8px;
+    border:1px solid var(--line); border-radius:3px;
+    padding:6px 10px; flex:1; background:#fff;
+  }
+  .swatch input[type=color]{
+    width:28px; height:28px; border:none; padding:0; background:none; cursor:pointer;
+  }
+  .swatch span{font-size:12px; color:var(--sumi-soft);}
+
+  .wifi-sec{
+    display:flex; align-items:center; gap:8px; margin-top:14px;
+  }
+  .wifi-sec input[type=checkbox]{width:16px; height:16px; accent-color:var(--ai);}
+  .wifi-sec label{margin:0; font-size:13px; color:var(--sumi);}
+
+  .seg{display:flex; gap:8px; margin-top:6px;}
+  .seg button{
+    flex:1; padding:9px 4px; border:1px solid var(--line); background:var(--paper-deep);
+    border-radius:3px; font-size:12px; color:var(--sumi-soft); cursor:pointer; font-family:inherit;
+  }
+  .seg button.active{background:var(--tamoto); border-color:var(--tamoto); color:#fff; font-weight:700;}
+
+  .generate-btn{
+    width:100%; margin-top:20px; padding:15px;
+    background:var(--ai); color:#fff; border:none; border-radius:3px;
+    font-family:'Shippori Mincho',serif; font-weight:700; font-size:17px;
+    letter-spacing:.08em; cursor:pointer;
+    transition:background .15s ease, transform .05s ease;
+  }
+  .generate-btn:active{transform:translateY(1px);}
+  .generate-btn:hover{background:var(--ai-light);}
+
+  /* ---- result : stamped tag ---- */
+  .result-wrap{display:none;}
+  .result-wrap.show{display:block;}
+
+  .tag{
+    position:relative;
+    background:#fffefb;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:26px 22px 20px;
+    text-align:center;
+    box-shadow:0 18px 36px -22px rgba(43,38,34,0.4);
+  }
+  .tag::before, .tag::after{
+    content:""; position:absolute; width:14px; height:14px;
+    border:1px solid var(--line); background:var(--paper); border-radius:50%;
+    top:50%; transform:translateY(-50%);
+  }
+  .tag::before{left:-7px;}
+  .tag::after{right:-7px;}
+
+  .qr-box{
+    display:inline-block; padding:14px; background:#fff; border:1px solid var(--line);
+    border-radius:2px; position:relative;
+  }
+  #qrcode{line-height:0;}
+  #qrcode img, #qrcode canvas{display:block; image-rendering:pixelated;}
+
+  .seal{
+    position:absolute; top:-14px; right:-10px;
+    width:54px; height:54px; border-radius:50%;
+    background:var(--shu); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Shippori Mincho',serif; font-size:11px; font-weight:700;
+    letter-spacing:.05em; line-height:1.3; text-align:center;
+    box-shadow:0 4px 10px rgba(192,57,43,0.4);
+    transform:rotate(8deg);
+    border:2px solid #fffefb;
+  }
+
+  .tag-label{
+    margin-top:16px; font-size:12px; color:var(--sumi-soft);
+    word-break:break-all; max-width:280px; margin-left:auto; margin-right:auto;
+  }
+
+  .actions{display:flex; gap:10px; margin-top:16px;}
+  .actions button{
+    flex:1; padding:11px; border-radius:3px; border:1px solid var(--ai);
+    background:#fff; color:var(--ai); font-family:inherit; font-weight:700;
+    font-size:13px; cursor:pointer;
+  }
+  .actions button.primary{background:var(--ai); color:#fff;}
+
+  /* ---- history ---- */
+  .hist-title{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; color:var(--ai); letter-spacing:.04em;
+    margin:0 0 12px;
+  }
+  .hist-title::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  .hist-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 4px; border-bottom:1px solid var(--paper-deep);
+    cursor:pointer;
+  }
+  .hist-item:last-child{border-bottom:none;}
+  .hist-thumb{
+    width:34px; height:34px; border:1px solid var(--line); border-radius:2px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; background:#fff; font-size:14px;
+  }
+  .hist-text{flex:1; min-width:0;}
+  .hist-text .t{font-size:13px; color:var(--sumi); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .hist-text .d{font-size:10px; color:var(--sumi-soft); margin-top:1px;}
+  .hist-del{
+    border:none; background:none; color:var(--sumi-soft); font-size:16px; cursor:pointer; padding:4px 6px;
+  }
+  .hist-empty{font-size:12px; color:var(--sumi-soft); text-align:center; padding:10px 0;}
+
+  footer{
+    text-align:center; font-size:11px; color:var(--sumi-soft);
+    margin-top:30px; padding:0 20px; line-height:1.8;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">新鮮組 圃場ツール</div>
+  <h1>田んぼ<span class="stamp">QR</span></h1>
+  <p>圃場の表示札、資材ラベル、Wi-Fi共有、研修生への連絡用に。<br>その場で作って、その場で貼る。</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" data-type="text" id="tabText">テキスト / URL</div>
+      <div class="tab" data-type="wifi" id="tabWifi">Wi-Fi</div>
+    </div>
+
+    <!-- テキスト/URL モード -->
+    <div id="panelText">
+      <label for="textInput">内容</label>
+      <textarea id="textInput" placeholder="例）https://nozuredfly.github.io/mizu-kanri/&#10;例）東第3圃場 コシヒカリ 移植5/12"></textarea>
+    </div>
+
+    <!-- Wi-Fi モード -->
+    <div id="panelWifi" style="display:none;">
+      <label for="wifiSsid">ネットワーク名 (SSID)</label>
+      <input type="text" id="wifiSsid" placeholder="例）shinsengumi-wifi">
+      <label for="wifiPass">パスワード</label>
+      <input type="text" id="wifiPass" placeholder="パスワード">
+      <label>暗号化方式</label>
+      <div class="seg" id="wifiEnc">
+        <button data-v="WPA" class="active">WPA/WPA2</button>
+        <button data-v="WEP">WEP</button>
+        <button data-v="nopass">なし</button>
+      </div>
+      <div class="wifi-sec">
+        <input type="checkbox" id="wifiHidden">
+        <label for="wifiHidden">非公開ネットワーク (SSID非表示)</label>
+      </div>
+    </div>
+
+    <label>サイズ / 誤り訂正レベル</label>
+    <div class="row">
+      <div>
+        <select id="sizeSelect">
+          <option value="200">小 (200px)</option>
+          <option value="280" selected>中 (280px)</option>
+          <option value="360">大 (360px)</option>
+          <option value="440">特大 (440px)</option>
+        </select>
+      </div>
+      <div>
+        <select id="levelSelect">
+          <option value="L">L (標準・最大容量)</option>
+          <option value="M" selected>M (バランス)</option>
+          <option value="Q">Q (やや高耐性)</option>
+          <option value="H">H (高耐性・印刷向き)</option>
+        </select>
+      </div>
+    </div>
+
+    <label>色</label>
+    <div class="colorrow">
+      <div class="swatch">
+        <input type="color" id="colorFg" value="#1B3A4B">
+        <span>QR色</span>
+      </div>
+      <div class="swatch">
+        <input type="color" id="colorBg" value="#FFFFFF">
+        <span>背景色</span>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn">QRコードを作る</button>
+  </div>
+
+  <div class="result-wrap" id="resultWrap">
+    <div class="card">
+      <div class="tag">
+        <div class="seal">確認<br>済み</div>
+        <div class="qr-box"><div id="qrcode"></div></div>
+        <div class="tag-label" id="tagLabel"></div>
+      </div>
+      <div class="actions">
+        <button id="downloadBtn" class="primary">PNG保存</button>
+        <button id="shareBtn">共有</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hist-title">最近作成したQR</div>
+    <div id="historyList"><div class="hist-empty">まだ履歴がありません</div></div>
+  </div>
+
+</main>
+
+<footer>
+  田んぼQR — オフライン保存可・データは端末内のみ<br>
+  作ったQRコードの内容は localStorage に保存され、外部へは送信されません。
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORAGE_KEY = 'tanboQR_history_v1';
+  var currentType = 'text';
+
+  // ---- elements ----
+  var tabText = document.getElementById('tabText');
+  var tabWifi = document.getElementById('tabWifi');
+  var panelText = document.getElementById('panelText');
+  var panelWifi = document.getElementById('panelWifi');
+  var textInput = document.getElementById('textInput');
+  var wifiSsid = document.getElementById('wifiSsid');
+  var wifiPass = document.getElementById('wifiPass');
+  var wifiHidden = document.getElementById('wifiHidden');
+  var wifiEncWrap = document.getElementById('wifiEnc');
+  var wifiEnc = 'WPA';
+  var sizeSelect = document.getElementById('sizeSelect');
+  var levelSelect = document.getElementById('levelSelect');
+  var colorFg = document.getElementById('colorFg');
+  var colorBg = document.getElementById('colorBg');
+  var generateBtn = document.getElementById('generateBtn');
+  var resultWrap = document.getElementById('resultWrap');
+  var qrcodeDiv = document.getElementById('qrcode');
+  var tagLabel = document.getElementById('tagLabel');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var shareBtn = document.getElementById('shareBtn');
+  var historyList = document.getElementById('historyList');
+
+  // ---- tab switching ----
+  function setType(type){
+    currentType = type;
+    if(type === 'text'){
+      tabText.classList.add('active');
+      tabWifi.classList.remove('active');
+      panelText.style.display = '';
+      panelWifi.style.display = 'none';
+    } else {
+      tabWifi.classList.add('active');
+      tabText.classList.remove('active');
+      panelText.style.display = 'none';
+      panelWifi.style.display = '';
+    }
+  }
+  tabText.addEventListener('click', function(){ setType('text'); });
+  tabWifi.addEventListener('click', function(){ setType('wifi'); });
+
+  // wifi encryption segmented control
+  Array.prototype.forEach.call(wifiEncWrap.querySelectorAll('button'), function(btn){
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(wifiEncWrap.querySelectorAll('button'), function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      wifiEnc = btn.getAttribute('data-v');
+    });
+  });
+
+  function escWifi(s){
+    return String(s || '').replace(/([\\;,:"])/g, '\\$1');
+  }
+
+  function buildPayload(){
+    if(currentType === 'wifi'){
+      var ssid = wifiSsid.value.trim();
+      if(!ssid){ return null; }
+      var pass = wifiPass.value;
+      var enc = wifiEnc;
+      var hidden = wifiHidden.checked ? 'true' : 'false';
+      var passSeg = (enc === 'nopass') ? '' : ('P:' + escWifi(pass) + ';');
+      return 'WIFI:T:' + enc + ';S:' + escWifi(ssid) + ';' + passSeg + 'H:' + hidden + ';;';
+    }
+    var txt = textInput.value.trim();
+    if(!txt){ return null; }
+    return txt;
+  }
+
+  function labelFor(payload){
+    if(currentType === 'wifi'){
+      return 'Wi-Fi：' + wifiSsid.value.trim();
+    }
+    return payload.length > 60 ? payload.slice(0,60) + '…' : payload;
+  }
+
+  // ---- generate ----
+  // qrcode.js (soldair/node-qrcode) を使い、自前のcanvasに直接描画する。
+  // canvas要素を自分で持つことで、保存/共有時に確実に画像データを取り出せるようにする。
+  var qrCanvas = null;
+
+  function generate(save){
+    var payload = buildPayload();
+    if(!payload){
+      generateBtn.style.background = '#C0392B';
+      setTimeout(function(){ generateBtn.style.background = ''; }, 350);
+      return;
+    }
+
+    var size = parseInt(sizeSelect.value, 10);
+    var level = levelSelect.value;
+
+    qrcodeDiv.innerHTML = '';
+    var canvas = document.createElement('canvas');
+    qrcodeDiv.appendChild(canvas);
+
+    QRCode.toCanvas(canvas, payload, {
+      width: size,
+      margin: 2,
+      errorCorrectionLevel: level,
+      color: {
+        dark: colorFg.value,
+        light: colorBg.value
+      }
+    }, function(err){
+      if(err){
+        console.error('QR生成エラー:', err);
+        generateBtn.style.background = '#C0392B';
+        setTimeout(function(){ generateBtn.style.background = ''; }, 350);
+        return;
+      }
+
+      qrCanvas = canvas;
+      tagLabel.textContent = labelFor(payload);
+      resultWrap.classList.add('show');
+      resultWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      if(save !== false){
+        addHistory({
+          type: currentType,
+          payload: payload,
+          label: labelFor(payload),
+          size: size,
+          level: level,
+          fg: colorFg.value,
+          bg: colorBg.value,
+          date: new Date().toISOString()
+        });
+      }
+    });
+  }
+
+  generateBtn.addEventListener('click', function(){ generate(true); });
+
+  // ---- download ----
+  downloadBtn.addEventListener('click', function(){
+    if(!qrCanvas){ return; }
+    var dataUrl = qrCanvas.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'tanbo-qr-' + Date.now() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  // ---- share (Web Share API, iOS Safari対応) ----
+  shareBtn.addEventListener('click', function(){
+    if(!qrCanvas){ return; }
+    qrCanvas.toBlob(function(blob){
+      if(!blob){ return; }
+      var file = new File([blob], 'tanbo-qr.png', { type: 'image/png' });
+      if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: '田んぼQR' }).catch(function(){});
+      } else {
+        downloadBtn.click();
+      }
+    }, 'image/png');
+  });
+
+  // ---- history ----
+  function loadHistory(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveHistoryArr(arr){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }catch(e){}
+  }
+  function addHistory(item){
+    var arr = loadHistory();
+    arr = arr.filter(function(h){ return h.payload !== item.payload; });
+    arr.unshift(item);
+    if(arr.length > 12){ arr = arr.slice(0, 12); }
+    saveHistoryArr(arr);
+    renderHistory();
+  }
+  function deleteHistory(idx){
+    var arr = loadHistory();
+    arr.splice(idx, 1);
+    saveHistoryArr(arr);
+    renderHistory();
+  }
+  function fmtDate(iso){
+    try{
+      var d = new Date(iso);
+      return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }catch(e){ return ''; }
+  }
+  function renderHistory(){
+    var arr = loadHistory();
+    historyList.innerHTML = '';
+    if(arr.length === 0){
+      historyList.innerHTML = '<div class="hist-empty">まだ履歴がありません</div>';
+      return;
+    }
+    arr.forEach(function(item, idx){
+      var row = document.createElement('div');
+      row.className = 'hist-item';
+
+      var thumb = document.createElement('div');
+      thumb.className = 'hist-thumb';
+      thumb.textContent = item.type === 'wifi' ? '📶' : '🔗';
+
+      var textWrap = document.createElement('div');
+      textWrap.className = 'hist-text';
+      var t = document.createElement('div');
+      t.className = 't';
+      t.textContent = item.label;
+      var d = document.createElement('div');
+      d.className = 'd';
+      d.textContent = fmtDate(item.date);
+      textWrap.appendChild(t);
+      textWrap.appendChild(d);
+
+      var del = document.createElement('button');
+      del.className = 'hist-del';
+      del.textContent = '×';
+      del.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        deleteHistory(idx);
+      });
+
+      row.appendChild(thumb);
+      row.appendChild(textWrap);
+      row.appendChild(del);
+
+      row.addEventListener('click', function(){
+        setType(item.type);
+        sizeSelect.value = String(item.size || 280);
+        levelSelect.value = item.level || 'M';
+        colorFg.value = item.fg || '#1B3A4B';
+        colorBg.value = item.bg || '#FFFFFF';
+        if(item.type === 'wifi'){
+          var m = String(item.payload).match(/S:((?:[^\\;]|\\.)*);/);
+          if(m){ wifiSsid.value = m[1].replace(/\\(.)/g, '$1'); }
+        } else {
+          textInput.value = item.payload;
+        }
+        generate(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      historyList.appendChild(row);
+    });
+  }
+
+  renderHistory();
+
+})();
+</script>
+</body>
+</html>
